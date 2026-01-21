@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Smart Hotel Room Reservation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, Arial, sans-serif;
+            background: #f3f4f6;
+            color: #111827;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background: #1f2937;
+            color: white;
+            padding: 18px 32px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+        }
+
+        .header h1 {
+            margin: 0;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .header p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            opacity: .85;
+        }
+
+        /* ===== Layout ===== */
+        .container {
+            max-width: 1200px;
+            margin: 28px auto;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .08);
+        }
+
+        /* ===== Controls ===== */
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .controls label {
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        input {
+            width: 70px;
+            padding: 6px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .book {
+            background: #2563eb;
+            color: white;
+        }
+
+        .random {
+            background: #374151;
+            color: white;
+        }
+
+        .reset {
+            background: #e5e7eb;
+        }
+
+        /* ===== Travel Time ===== */
+        .time {
+            background: #eff6ff;
+            border-left: 5px solid #2563eb;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        /* ===== Hotel Layout ===== */
+        .floor-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .floor-label {
+            width: 90px;
+            background: #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+            font-weight: 600;
+            margin-right: 10px;
+        }
+
+        .stairs {
+            width: 100px;
+            background: #e0f2fe;
+            color: #0369a1;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            text-align: center;
+            padding: 10px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .rooms {
+            display: flex;
+            gap: 8px;
+        }
+
+        .room {
+            width: 48px;
+            padding: 8px 0;
+            text-align: center;
+            border-radius: 8px;
+            font-size: 12px;
+            border: 1px solid #d1d5db;
+            background: white;
+        }
+
+        .occupied {
+            background: #9ca3af;
+            color: white;
+        }
+
+        .selected {
+            background: #fde68a;
+            border: 2px solid #f59e0b;
+            font-weight: 600;
+        }
+
+        /* ===== Rules ===== */
+        .rules {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 13px;
+            color: #374151;
+        }
+
+        ul {
+            margin: 8px 0 0;
+            padding-left: 18px;
+        }
+
+        /* ===== Responsive Design ===== */
+        @media (max-width: 1024px) {
+            .rooms {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .floor-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+
+            .floor-label,
+            .stairs {
+                width: 100%;
+            }
+
+            .rooms {
+                justify-content: flex-start;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .room {
+                width: 42px;
+                font-size: 11px;
+            }
+
+            .header h1 {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Smart Hotel Room Reservation</h1>
+        <p>Automatically allocates rooms to minimize guest travel time</p>
+    </div>
+
+    <div class="container">
+
+        <!-- Controls -->
+        <div class="card">
+            <div class="controls">
+                <label>Rooms required</label>
+                <input type="number" id="roomCount" min="1" max="5" value="2">
+                <button class="book" onclick="bookRooms()">Book Rooms</button>
+                <button class="random" onclick="randomOccupy()">Random Occupancy</button>
+                <button class="reset" onclick="resetAll()">Reset</button>
+            </div>
+        </div>
+
+        <!-- Travel Time -->
+        <div class="card time" id="timeBox" style="display:none"></div>
+
+        <!-- Hotel Layout -->
+        <div class="card">
+            <div id="hotel"></div>
+        </div>
+
+        <!-- Rules -->
+        <div class="card rules">
+            <strong>Booking Rules</strong>
+            <ul>
+                <li>Maximum 5 rooms per booking</li>
+                <li>Same floor booking is preferred</li>
+                <li>If not possible, minimize total travel time</li>
+                <li>Vertical: 2 min/floor, Horizontal: 1 min/room</li>
+                <li>Travel time calculated between first and last room</li>
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+        let rooms = [], selectedIds = [];
+
+        function initRooms() {
+            rooms = [];
+            for (let f = 1; f <= 9; f++)
+                for (let r = 1; r <= 10; r++)
+                    rooms.push({ id: `${f}${String(r).padStart(2, '0')}`, floor: f, pos: r, occupied: false });
+
+            for (let r = 1; r <= 7; r++)
+                rooms.push({ id: `100${r}`, floor: 10, pos: r, occupied: false });
+        }
+        initRooms();
+
+        const dist = (a, b) =>
+            Math.abs(a.pos - b.pos) + Math.abs(a.floor - b.floor) * 2;
+
+        function render() {
+            const h = document.getElementById("hotel");
+            h.innerHTML = "";
+            for (let f = 10; f >= 1; f--) {
+                const row = document.createElement("div");
+                row.className = "floor-row";
+                row.innerHTML = `
+          <div class="floor-label">Floor ${String(f).padStart(2, '0')}</div>
+          <div class="stairs">Stairs<br>/ Lift</div>
+          <div class="rooms"></div>`;
+                const roomsDiv = row.querySelector(".rooms");
+
+                rooms.filter(r => r.floor === f).forEach(r => {
+                    const d = document.createElement("div");
+                    d.className = `room ${r.occupied ? "occupied" : ""}`;
+                    if (selectedIds.includes(r.id)) d.classList.add("selected");
+                    d.innerText = r.id;
+                    roomsDiv.appendChild(d);
+                });
+                h.appendChild(row);
+            }
+        }
+
+        function bookRooms() {
+            selectedIds = [];
+            const k = Number(document.getElementById("roomCount").value);
+            const free = rooms.filter(r => !r.occupied);
+            let best = null;
+
+            for (let f = 1; f <= 10; f++) {
+                const list = free.filter(r => r.floor === f).sort((a, b) => a.pos - b.pos);
+                for (let i = 0; i + k - 1 < list.length; i++) {
+                    const span = list[i + k - 1].pos - list[i].pos;
+                    if (!best || span < best.span) best = { set: list.slice(i, i + k), span };
+                }
+            }
+
+            let chosen = best ? best.set : [];
+
+            chosen.forEach(r => { r.occupied = true; selectedIds.push(r.id); });
+
+            const timeBox = document.getElementById("timeBox");
+            if (chosen.length > 1) {
+                timeBox.style.display = "block";
+                timeBox.innerHTML = `<strong>Total Travel Time:</strong> ${dist(chosen[0], chosen.at(-1))} minutes`;
+            }
+
+            render();
+        }
+
+        function randomOccupy() {
+            resetAll();
+            rooms.forEach(r => { if (Math.random() < 0.35) r.occupied = true });
+            render();
+        }
+
+        function resetAll() {
+            rooms.forEach(r => r.occupied = false);
+            selectedIds = [];
+            document.getElementById("timeBox").style.display = "none";
+            render();
+        }
+
+        render();
+    </script>
+
+</body>
+
+</html>
